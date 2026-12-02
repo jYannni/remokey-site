@@ -23,13 +23,13 @@
  * tall and pin, and the drawing follow the scroll.
  */
 import { APP_STORE_URL, dmgUrl, priceLabel } from '../config.mjs';
-import { STATES, STATES_NARROW, COUNTS, scene, callouts, labelSize, SCR_W, SCR_H, PH_W, PH_L } from '../lib/hero-scene.mjs';
+import { STATES, STATES_NARROW, COUNTS, scene, callouts, labelSize, narrowViewBox, SCR_W, SCR_H, PH_W, PH_L } from '../lib/hero-scene.mjs';
 
 const live = APP_STORE_URL !== null;
 const S0 = scene(STATES[0]);
 const A = S0.A;
 const VBS = STATES.map((s) => scene(s).viewBox);
-const VBN = STATES_NARROW.map((s) => scene(s, 10).viewBox);
+const VBN = STATES_NARROW.map((s) => narrowViewBox(s));
 const LAB = labelSize(S0.viewBox[2]);
 const C = callouts(S0.anchors, LAB);
 const a = (id) => A[id];
@@ -179,7 +179,7 @@ const PLACES = ['From your desk.', 'On the sofa.', 'In a meeting.', 'From where 
             <!-- the path a glance takes -->
             <path class="bp-route" data-p="route" d={a('route').d} />
             <path class="bp-pulse" data-p="pulse" d={a('pulse').d} pathLength="100" />
-            <text class="bp-label bp-label--route" data-c="route-t" x={C.route.tx} y={C.route.ty} text-anchor="middle">A GLANCE · NO PASSWORD</text>
+            <text class="bp-label bp-label--route bp-label--minor" data-c="route-t" x={C.route.tx} y={C.route.ty} text-anchor="middle">A GLANCE · NO PASSWORD</text>
 
             </g>
 
@@ -332,7 +332,7 @@ const PLACES = ['From your desk.', 'On the sofa.', 'In a meeting.', 'From where 
 
       const { A, anchors } = scene(st);
       for (const id in A) if (parts[id]) setAttrs(parts[id], A[id]);
-      const C = callouts(anchors, lab);
+      const C = callouts(anchors, lab, narrow.matches);
       for (const key of ['phone', 'screen', 'mini', 'lap', 'cup', 'zTouch', 'zKeys', 'zMods', 'zMac']) {
         const c = C[key];
         if (cs[`${key}-l`]) setAttrs(cs[`${key}-l`], { x1: c.x1, y1: c.y1, x2: c.x2, y2: c.y2 });
@@ -364,7 +364,7 @@ const PLACES = ['From your desk.', 'On the sofa.', 'In a meeting.', 'From where 
 
 <style is:global>
   .bp-hero {
-    --hdr: 61px;
+    --hdr: 70px;
     --bp-bg: #0a0b0f; --bp-line: rgba(255,255,255,.075);
     --bp-ink: #485062; --bp-ink-hi: #79829a; --bp-label: #6b7385;
     --bp-blue: #3b82f6; --bp-blue-hi: #8ab8ff; --bp-blue-fill: #0e2251;
@@ -435,6 +435,7 @@ const PLACES = ['From your desk.', 'On the sofa.', 'In a meeting.', 'From where 
     .is-scrolly .bp-figcta { display: flex; grid-row: 5; }
     .bp-fig .bp-label { font-size: calc(var(--lab) * 1.7); }
     .bp-fig .bp-label--minor { display: none; }
+    .is-scrolly .bp-fig [data-c="screen-t"] { text-anchor: start; }
   }
 
   /* ── the drawing ── */

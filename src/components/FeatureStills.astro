@@ -19,20 +19,20 @@
  * media keys and volume.
  */
 const FEATURES = [
-  { k: 'trackpad', n: '01', h: 'A trackpad you hold.',
+  { k: 'trackpad', n: 'FIG_01', h: 'A trackpad you hold.',
     p: 'Tap to click, two fingers to scroll or right-click, tap-and-a-half to drag. A full keyboard with ⌘ ⌃ ⌥ ⇧ when you need to type.' },
-  { k: 'apps', n: '02', h: 'Open and switch apps.',
+  { k: 'apps', n: 'FIG_02', h: 'Open and switch apps.',
     p: 'See what’s running on your Mac and jump to it, or open something new, without walking over.' },
-  { k: 'save', n: '03', h: 'Quit without losing work.',
+  { k: 'save', n: 'FIG_03', h: 'Quit without losing work.',
     p: 'Quit an app from your phone. If it has unsaved changes, the Mac’s save prompt comes to your iPhone: Save, Don’t Save or Cancel.' },
-  { k: 'media', n: '04', h: 'A remote for what’s playing.',
+  { k: 'media', n: 'FIG_04', h: 'A remote for what’s playing.',
     p: 'Play, pause, skip and volume, from wherever you’re sitting.' },
 ];
 ---
 <section class="fs" data-fs aria-labelledby="fs-h">
   <div class="fs-in">
     <header class="fs-head">
-      <p class="fs-fig">FIG_01 · THE REMOTE</p>
+      <p class="fs-fig">THE REMOTE</p>
       <h2 class="fs-h" id="fs-h">Everything else, from the same phone.</h2>
     </header>
 
@@ -107,7 +107,7 @@ const FEATURES = [
 
 <style is:global>
   .fs {
-    --hdr: 61px; --fs-line: rgba(255,255,255,.075); --fs-label: #6b7385;
+    --hdr: 70px; --fs-line: rgba(255,255,255,.075); --fs-label: #6b7385;
     --fs-blue: #3b82f6; --fs-blue-hi: #8ab8ff;
     background: #0a0b0f; color: #ecebe6; padding: 0 var(--gutter) clamp(2rem, 5vw, 4rem);
   }

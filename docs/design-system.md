@@ -264,7 +264,8 @@ off-LAN control — the app does not do them.
 **Since the 2026-12-01 rework** (spec: `docs/superpowers/specs/2026-12-01-site-rework-design.md`):
 the page sells the evening — Face ID unlock from across the room — before the
 trackpad. The hero lede must name Face ID; the unlock section's limits line
-(can't wake a sleeping Mac, first unlock after a restart is by hand) must
+(first unlock after a restart, or a switch of user account, is by hand;
+waking needs "Wake for network access", revised 2026-12-02 after #61) must
 stay; "in review" is banned until the app is actually submitted; the App
 Store button never says "Free". The price lives once, in `config.mjs`
 (`IPHONE_PRICE`), and both the visible price and the JSON-LD read it.
