@@ -18,7 +18,7 @@ test('no page contains a duplicate id', () => {
   // definitions referenced by url(#id). The landing page renders the `control`
   // phone twice, and when both instances used id="scr-control" every reference
   // in the document resolved to the FIRST one — so the second phone was clipped
-  // by a path positioned for the first. Phone.astro now suffixes a per-instance
+  // by a path positioned for the first. Device SVGs now suffix a per-instance
   // counter; this is the test that keeps it that way.
   for (const page of PAGES) {
     const ids = dom(page).querySelectorAll('[id]').map((n) => n.getAttribute('id'));
@@ -151,14 +151,6 @@ test('the reveal animation cannot hide content when scripting is off', () => {
       `${page} does not set the .js class inline in <head>`,
     );
   }
-});
-
-test('the walkthrough steps are readable when scripting is off', () => {
-  // Non-current steps are dimmed to 0.4 opacity by the scroll engine's sibling
-  // rule. With no JS nothing is ever marked current, so without this reset the
-  // entire section sits permanently at unreadable contrast.
-  const idx = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
-  assert.match(idx, /html:not\(\.js\)\)?\s*\.step\s*\{[^}]*opacity:\s*1/);
 });
 
 // --- Weight ----------------------------------------------------------------

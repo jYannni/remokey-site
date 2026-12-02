@@ -483,23 +483,10 @@ html:not(.js) .reveal { opacity: 1; transform: none; transition: none; }
 /* Wide content must scroll inside its own box, never the page body. */
 .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-/* --- Device art (Mac.astro / Phone.astro) ----------------------------------
-   Unscoped on purpose. A scoped <style> inside those components would make
-   Astro stamp data-astro-cid-* onto every SVG element they render — the
-   landing page carries five Macs and seven phones, and the attributes alone
-   cost tens of KB against the page-weight budget. */
-
-.mac {
-  width: 100%;
-  filter: var(--shadow-device);
-}
-.mac__svg { width: 100%; height: auto; }
-
-.phone {
-  width: 100%;
-  filter: var(--shadow-device);
-}
-.phone__svg { width: 100%; height: auto; }
+/* Device art now lives in BlueprintHero.astro and FeatureStills.astro, each
+   styled by its own `is:global` block (namespaced under .bp-/.fs-) for the
+   same reason the old Mac/Phone components kept theirs here: a scoped <style>
+   stamps data-astro-cid-* onto every SVG node. */
 
 /* --- Utility -------------------------------------------------------------- */
 

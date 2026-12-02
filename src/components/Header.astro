@@ -28,7 +28,7 @@ const on = (p) => (path === p ? 'page' : undefined);
       <!-- aria-pressed carries the state ("dark on"), so the label can stay
            constant instead of flipping mid-press under a screen reader. -->
       <button class="theme-toggle" type="button" aria-label="Dark theme"
-              aria-pressed="false" data-theme-toggle>
+              aria-pressed="true" data-theme-toggle>
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" class="theme-toggle__sun">
           <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
             <circle cx="12" cy="12" r="4.4" />
@@ -81,11 +81,11 @@ const on = (p) => (path === p ? 'page' : undefined);
      bfcache restore; pageshow is the hook that does fire. */
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
-    let dark = false;
+    let dark = true;
     try {
-      dark = localStorage.getItem('rk-theme') === 'dark';
+      dark = localStorage.getItem('rk-theme') !== 'light';
     } catch {
-      /* Unreadable storage falls back to the light default. */
+      /* Unreadable storage falls back to the dark default. */
     }
     apply(dark);
   });

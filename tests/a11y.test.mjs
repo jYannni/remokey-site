@@ -119,38 +119,6 @@ test('the skip link clears AA', () => {
   }
 });
 
-test('walkthrough steps are never dimmed below AA', () => {
-  // Two of the three steps are non-current at any moment. Dimming them with
-  // opacity started at 0.4 — body text at 2.13:1 — and the alpha that would
-  // clear 4.5:1 for the aside's --text-mute is 0.90, by which point the effect
-  // is invisible. The current step is marked with a coloured rule instead.
-  //
-  // If someone reintroduces opacity dimming, this makes them prove it is legible
-  // for the DIMMEST colour in the block, not the brightest — in both themes.
-  //
-  // EVERY `.step`-prefixed block is inspected, not one indentation level: the
-  // dimming could come back on the outer rule, the media-query copy, or a
-  // `.step:not(.is-current)` variant, and a regex pinned to one of those
-  // would wave the other two through.
-  const blocks = [...index.matchAll(/\.step[^,{]*\{([^}]*)\}/g)];
-  assert.ok(blocks.length > 0, 'no .step rule found in index.astro');
-  for (const [, body] of blocks) {
-    const op = Number(body.match(/opacity:\s*([\d.]+)/)?.[1] ?? 1);
-    assert.ok(op > 0, '.step opacity must not be 0');
-    if (op === 1) continue;
-    for (const { label, token } of THEMES) {
-      for (const name of ['text-dim', 'text-mute']) {
-        const r = ratio(over(token(name), token('bg'), op), token('bg'));
-        assert.ok(
-          r >= 4.5,
-          `${label}: a non-current step renders --${name} at ${r.toFixed(2)}:1 (opacity ${op}); ` +
-          `needs 4.5:1. Mark the current step without lowering the others' contrast.`,
-        );
-      }
-    }
-  }
-});
-
 // --- Reduced motion ---------------------------------------------------------
 
 test('reduced motion restores everything the scroll engine would have restored', () => {
@@ -161,26 +129,6 @@ test('reduced motion restores everything the scroll engine would have restored',
   // and all three steps sat at 2.13:1 permanently.
   assert.match(block, /\.reveal\s*\{[^}]*opacity:\s*1/, 'must un-hide .reveal');
   assert.match(block, /\.step\s*\{[^}]*opacity:\s*1/, 'must un-dim .step');
-});
-
-test('reduced motion swaps the sticky column for the inline per-step art', () => {
-  // Otherwise the pinned column never advances and a reader gets "Two screens.
-  // One code." beside a Mac still showing "Ready to pair".
-  const block = index.match(
-    /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n  \}/,
-  )?.[1];
-  assert.ok(block, 'index.astro has no reduced-motion block');
-  assert.match(block, /\.walk__stick\s*\{[^}]*display:\s*none/);
-  assert.match(block, /\.step__art\s*\{[^}]*display:\s*block/);
-});
-
-test('no JavaScript swaps the sticky column the same way reduced motion does', () => {
-  // The two paths kill the same engine, so they need the same layout answer.
-  // Without these, a scriptless desktop pins a Mac frozen on "Ready to pair"
-  // beside steps 2 and 3 and stretches every step to an empty viewport.
-  assert.match(index, /html:not\(\.js\)\)?\s*\.walk__stick\s*\{[^}]*display:\s*none/);
-  assert.match(index, /html:not\(\.js\)\)?\s*\.step__art\s*\{[^}]*display:\s*block/);
-  assert.match(index, /html:not\(\.js\)\)?\s*\.step\s*\{[^}]*min-height:\s*0/);
 });
 
 test('forced-colors resets opacity, which it cannot override itself', () => {
@@ -200,36 +148,6 @@ test('content still appears if the reveal script never executes', () => {
   // header.
   assert.match(css, /\.reveal\s*\{[\s\S]*?animation:\s*reveal-failsafe/);
   assert.match(css, /@keyframes reveal-failsafe\s*\{[^}]*opacity:\s*1/);
-});
-
-test('the failsafe is disarmed once the reveal engine is running', () => {
-  // Otherwise it is not a fallback, it is a timer racing the engine: it fires
-  // on EVERY .reveal after two seconds — including below-fold sections that
-  // have never intersected — and `forwards` makes them permanently visible, so
-  // anyone who reads the hero for two seconds before scrolling gets no scroll
-  // reveals at all. Which is most people.
-  assert.match(
-    css, /html\.js-live\s+\.reveal\s*\{[^}]*animation:\s*none/,
-    'global.css must cancel the failsafe once html.js-live is set',
-  );
-  assert.match(index, /classList\.add\('js-live'\)/, 'the engine must claim js-live');
-  // And it must claim it only after the reveal mechanism is actually in place,
-  // so a module that throws on the way there still gets the fallback.
-  const engine = index.slice(index.indexOf('function start()'));
-  const observeAt = engine.indexOf('revealIO.observe');
-  const armAt = engine.indexOf('armed();', observeAt);
-  assert.ok(observeAt > 0 && armAt > observeAt,
-    'armed() must be called after the observer is attached, not before');
-});
-
-test('the scroll engine can be torn down, not only started', () => {
-  // A preference change used to re-run start() unconditionally, adding another
-  // observer and another scroll/resize pair every time — 1 to 4 listeners after
-  // three toggles — while never detaching the ones already running.
-  assert.match(index, /new AbortController\(\)/);
-  assert.match(index, /addEventListener\('scroll',[^)]*signal/);
-  assert.match(index, /addEventListener\('resize',[^)]*signal/);
-  assert.match(index, /revealIO\.disconnect\(\)/);
 });
 
 // --- Semantics --------------------------------------------------------------

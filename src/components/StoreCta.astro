@@ -16,33 +16,52 @@
  * self-host — which the site's no-third-party-subresource rule would force us
  * to do. A plain button is unambiguous and carries no licence question.
  */
-import { APP_STORE_URL, TESTFLIGHT_URL, dmgUrl, MAC_VERSION, MAC_MIN_OS } from '../config.mjs';
+import {
+  APP_STORE_URL, TESTFLIGHT_URL, SUPPORT_EMAIL, PRODUCT_NAME,
+  dmgUrl, MAC_VERSION, MAC_MIN_OS, priceLabel,
+} from '../config.mjs';
 import Glyph from './Glyph.astro';
 
 const { compact = false } = Astro.props;
 const iphoneReady = APP_STORE_URL !== null;
 const beta = TESTFLIGHT_URL !== null;
+
+// Before launch the only thing a visitor can do about the iPhone app is ask to
+// hear when it ships. A mailto, not a hosted form: a form would hand visitors'
+// addresses to a third party, which /privacy says never happens and
+// check-subresources.mjs exists to prove.
+const notifyHref =
+  `mailto:${SUPPORT_EMAIL}?subject=` +
+  encodeURIComponent(`Tell me when ${PRODUCT_NAME} is on the App Store`);
 ---
 <div class:list={['cta', compact && 'cta--compact']}>
-  <div class="btn-row cta__row">
-    <a class="btn btn--primary" href={dmgUrl()} data-mac-download>
-      <Glyph name="download" size={18} />
-      <span class="btn__stack">
-        <span>Download for Mac</span>
-        <span class="btn__sub">Version {MAC_VERSION} · macOS {MAC_MIN_OS}+</span>
-      </span>
-    </a>
+  {/* The price, in both gate states. Read from config — the same value the
+      schema.org markup offers, so the two cannot disagree. */}
+  <p class="cta__price" data-price>
+    iPhone app <strong>{priceLabel()}</strong> one-time · no subscription · Mac app free
+  </p>
 
+  <div class="btn-row cta__row">
     { iphoneReady && (
-      <a class="btn" href={APP_STORE_URL}>
+      <a class="btn btn--primary" href={APP_STORE_URL}>
         <Glyph name="phone" size={18} />
         <span class="btn__stack">
           {/* Apple's badge idiom, not Google Play's "Get it on". */}
           <span>Download on the App Store</span>
-          <span class="btn__sub">For iPhone</span>
+          <span class="btn__sub">For iPhone · {priceLabel()}</span>
         </span>
       </a>
     )}
+
+    <a class:list={['btn', !iphoneReady && 'btn--primary']} href={dmgUrl()} data-mac-download>
+      <Glyph name="download" size={18} />
+      <span class="btn__stack">
+        <span>Download for Mac</span>
+        {/* "Free" lives in the price line above, not here: added here it
+            wrapped this sub-line to two lines at 320px. */}
+        <span class="btn__sub">Version {MAC_VERSION} · macOS {MAC_MIN_OS}+</span>
+      </span>
+    </a>
 
     { !iphoneReady && beta && (
       <a class="btn" href={TESTFLIGHT_URL}>
@@ -61,9 +80,7 @@ const beta = TESTFLIGHT_URL !== null;
     <p class="cta__pending" data-iphone-status>
       <span class="cta__dot" aria-hidden="true"></span>
       <span>
-        <strong>The iPhone app isn’t on the App Store yet.</strong>{' '}It’s in review. The Mac app above is ready and will update itself, but it
-        does nothing on its own until the iPhone half arrives — so grab it now
-        only if you’d like to be set up in advance.
+        <strong>The iPhone app is coming to the App Store.</strong>{' '}The Mac app is ready and updates itself, but it does nothing on its own until the iPhone half arrives — so get it now only if you’d like to be set up in advance.{' '}<a href={notifyHref} data-notify>Email me when it’s live</a>
       </span>
     </p>
   )}
@@ -95,6 +112,20 @@ const beta = TESTFLIGHT_URL !== null;
     text-align: left;
   }
   .cta__pending strong { color: var(--text-dim); font-weight: 600; }
+  .cta__pending a { white-space: nowrap; }
+
+  .cta__price {
+    margin: 0;
+    color: var(--text-mute);
+    font-size: var(--t-sm);
+  }
+  .cta__price strong {
+    color: var(--text);
+    font-family: var(--display);
+    font-size: var(--t-md);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
 
   .cta__dot {
     flex: none;

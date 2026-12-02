@@ -4,7 +4,7 @@ import Glyph from '../components/Glyph.astro';
 import QrCode from '../components/QrCode.astro';
 import {
   APP_STORE_URL, TESTFLIGHT_URL, dmgUrl, MAC_VERSION, MAC_MIN_OS, IOS_MIN_OS,
-  RELEASES_REPO, SUPPORT_EMAIL,
+  RELEASES_REPO, SUPPORT_EMAIL, priceLabel,
 } from '../config.mjs';
 
 const iphoneReady = APP_STORE_URL !== null;
@@ -47,7 +47,7 @@ const STEPS = [
           <span class="pane__icon" aria-hidden="true"><Glyph name="mac" size={24} /></span>
           <div>
             <h2 class="pane__t">ReMoKey for Mac</h2>
-            <p class="pane__meta">Version {MAC_VERSION} · macOS {MAC_MIN_OS} or later</p>
+            <p class="pane__meta">Free · Version {MAC_VERSION} · macOS {MAC_MIN_OS} or later</p>
           </div>
           <span class="chip chip--ok">Available</span>
         </header>
@@ -93,10 +93,10 @@ const STEPS = [
           <span class="pane__icon" aria-hidden="true"><Glyph name="phone" size={24} /></span>
           <div>
             <h2 class="pane__t">ReMoKey for iPhone</h2>
-            <p class="pane__meta">iOS {IOS_MIN_OS} or later</p>
+            <p class="pane__meta" data-price>{priceLabel()} one-time · iOS {IOS_MIN_OS} or later</p>
           </div>
           <span class:list={['chip', iphoneReady ? 'chip--ok' : beta ? 'chip--beta' : 'chip--wait']}>
-            {iphoneReady ? 'Available' : beta ? 'Beta' : 'In review'}
+            {iphoneReady ? 'Available' : beta ? 'Beta' : 'Coming soon'}
           </span>
         </header>
 
@@ -105,7 +105,7 @@ const STEPS = [
             <Glyph name="phone" size={18} />
             <span class="btn__stack">
               <span>Download on the App Store</span>
-              <span class="btn__sub">Free</span>
+              <span class="btn__sub">{priceLabel()} one-time</span>
             </span>
           </a>
         )}
@@ -135,7 +135,7 @@ const STEPS = [
         {/* The honest state, and the reason this pane is never empty. */}
         { !qrTarget && (
           <div class="pending" data-iphone-status>
-            <p><strong>Not on the App Store yet.</strong> It is with Apple for review.</p>
+            <p><strong>Not on the App Store yet.</strong> It is on its way to Apple for review.</p>
             <p>
               There is no public beta link either — TestFlight is currently
               limited to internal testing, so there is nothing here that would
