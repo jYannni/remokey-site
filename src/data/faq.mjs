@@ -6,7 +6,10 @@
 //   phone drops it after enrolment (faceid-unlock-design.md §3); 30 s
 //   single-use challenge, signature checked by the Mac (§4)
 // - away: local subnets only (§7); no ReMoKey server
-// - sleep: no wake, no FileVault/login window after restart (§9) — the limits
+// - sleep: wakes over the LAN by magic packet when the Mac has "Wake for
+//   network access" on (#61: WakeOnLANSender, MacContextAction — press and
+//   hold the Mac, Wake); no FileVault/login window after a restart, and no
+//   switching user account (§9) — the limits
 //   line tests/pages.test.mjs pins
 // - need: macOS 14.0 / iOS 18.0 floors (config.mjs); Accessibility is
 //   required for input injection; unlock needs passcode + enrolled biometry
@@ -30,7 +33,7 @@ export const FAQ = [
   {
     id: 'sleep',
     q: 'Can it wake a sleeping Mac?',
-    a: 'No. A sleeping Mac isn’t listening. ReMoKey unlocks a Mac that is locked and awake. After a restart, macOS needs the password typed at the Mac once.',
+    a: 'Yes, over your own network, if the Mac has Wake for network access turned on. Press and hold your Mac in the app and tap Wake. What it can’t do is sign in after a restart, or switch to another user account: macOS needs the password typed at the Mac for those.',
   },
   {
     id: 'mirror',

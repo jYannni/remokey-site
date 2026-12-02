@@ -132,11 +132,15 @@ test('the FAQ states what unlock cannot do', () => {
   const limits = parse(read('index.html')).querySelector('[data-faq="sleep"]');
   assert.ok(limits, 'the FAQ lost its sleep/restart answer');
   const text = limits.textContent;
-  // A sleeping Mac has no running host (§9 "Wake"); FileVault pre-boot and the
-  // login window after a restart run nothing of ours (§9). A buyer who meets
-  // either one without warning asks for a refund.
-  assert.match(text, /sleep/i, 'must say it cannot wake a sleeping Mac');
+  // Wake works over the LAN when the Mac allows it (#61, "Wake for network
+  // access"), so the answer must say so — and name the condition. FileVault
+  // pre-boot and the login window after a restart, and switching user
+  // account, run nothing of ours (§9). A buyer who meets one without warning
+  // asks for a refund.
+  assert.match(limits.querySelector('p').textContent, /^\s*Yes/, 'it can wake a sleeping Mac (#61): the answer must say so');
+  assert.match(text, /Wake for network access/, 'must name the setting waking depends on');
   assert.match(text, /restart/i, 'must say the first unlock after a restart is by hand');
+  assert.match(text, /user account/i, 'must say switching user account is by hand');
 });
 
 test('landing page does not claim screen mirroring', () => {

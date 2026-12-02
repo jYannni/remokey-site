@@ -46,16 +46,6 @@ export const STATES = [
 // 3 · from where you are: the meeting step, zoomed into the phone
 STATES.push({ ...STATES[2], zoom: 1 });
 
-// On a narrow screen the phone sits in front of the scene instead of beside
-// it, so each step is taller than wide and fills a phone's screen.
-export const STATES_NARROW = STATES.map((s) => {
-  const Q = s.screen, D = s.desk, P = s.phone;
-  const u = Q.x + Q.w / 2 - Q.y;                 // screen centre, along the page
-  const f = Math.max(D.x + D.w + D.y + D.d, Q.x + Q.w + Q.y + 6) + 4;
-  const cx = (u + f) / 2, cy = (f - u) / 2;
-  return { ...s, phone: { ...P, x: cx - P.w / 2, y: cy - P.l / 2, z: 3 } };
-});
-
 const lerpN = (a, b, t) => a + (b - a) * t;
 export function blend(a, b, t) {
   if (typeof a === 'number') return lerpN(a, b, t);
@@ -162,6 +152,7 @@ export function scene(st, pad = 30) {
   const anchors = {
     route: [ax + 4, ay - lift * 0.86],
     phone: pt(P.x, P.y + P.l, P.z),
+    phoneFront: pt(P.x + P.w, P.y + P.l, P.z),
     screen: pt(Q.x, Q.y, Q.z + Q.h),
     mini: pt(MX + MW, MY + MW * 0.5, S + MH * 0.5),
     lap: pt(L.x + LW, L.y + LD * 0.5, L.z + 0.07),
@@ -179,7 +170,7 @@ export function scene(st, pad = 30) {
 }
 
 // Where each callout's leader goes and where its text sits, given the label size.
-export function callouts(an, lab) {
+export function callouts(an, lab, narrow = false) {
   const c = {};
   const [px, py] = an.phone;
   c.phone = { x1: px, y1: py, x2: px - 2.2 * lab, y2: py + 3.4 * lab, tx: px - 2.2 * lab, ty: py + 4.8 * lab };
@@ -199,7 +190,107 @@ export function callouts(an, lab) {
   }
   const [qx, qy] = an.zMac;
   c.zMac = { x1: qx - 0.6 * lab, y1: qy, x2: qx - 3.6 * lab, y2: qy, tx: qx - 4.2 * lab, ty: qy + 0.35 * lab };
+  if (narrow) {
+    // Phone width: labels are 1.7× larger, so they go where there is room —
+    // the phone's under its front corner, the screen's running right along its top.
+    const [fx, fy] = an.phoneFront;
+    c.phone = { x1: fx, y1: fy + 0.4 * lab, x2: fx, y2: fy + 2 * lab, tx: fx, ty: fy + 4 * lab };
+    c.screen = { x1: sx, y1: sy, x2: sx - 0.8 * lab, y2: sy - 2 * lab, tx: sx - 1.4 * lab, ty: sy - 2.6 * lab };
+  }
   return c;
 }
 
 export const labelSize = (vbw) => +(vbw / 70).toFixed(2);
+
+// ── Phone width ──────────────────────────────────────────────────────────────
+// The phone sits in front of the scene instead of beside it: down and to the
+// left, with the scene up and to the right, so the pair fills a phone's
+// screen corner to corner. The frame is fitted to what is actually visible in
+// each step (the hidden cupboard and MacBook are still in the SVG, so the
+// drawing's own bounds would push everything left), labels included.
+//
+// In isometric, (x − y) is how far across the page a point sits and (x + y)
+// how far down.
+const C30 = Math.cos(Math.PI / 6) * K, S30 = 0.5 * K;
+const proj = (x, y, z) => [(x - y) * C30, (x + y) * S30 - z * K];
+const corners = (b) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) =>
+  proj(b.x + i * b.w, b.y + j * b.d, b.z + k * b.h))));
+
+// Everything a step shows, as boxes standing on the floor where they have legs.
+function visibleBoxes(s) {
+  const D = s.desk, Q = s.screen, S = D.z + D.h;
+  const out = [{ x: D.x, y: D.y, z: 0, w: D.w, d: D.d, h: S }, Q];
+  if (s.roller > 0.5) out.push({ x: Q.x - 0.8, y: Q.y - 0.2, z: Q.z, w: Q.w + 1.6, d: 0.6, h: Q.h + 0.7 });
+  if (s.stand > 0.5) out.push({ x: Q.x + Q.w / 2 - 1.3, y: Q.y - 0.1, z: S, w: 2.6, d: 2, h: Q.z - S });
+  if (s.mini > 0.5) out.push({ x: 12.4, y: 3.6, z: S, w: 2.6, d: 2.6, h: 1.05 });
+  if (s.cup > 0.5) out.push({ ...CUP, z: 0 });
+  if (s.lap.o > 0.5) out.push({ x: s.lap.x, y: s.lap.y - 0.14, z: s.lap.z, w: 3.4, d: 2.54, h: 2.34 });
+  return out;
+}
+const phoneBox = (P) => ({ x: P.x, y: P.y, z: P.z, w: P.w, d: P.l, h: 1.7 * (P.w / PH_W) + 0.1 });
+
+// Convex hull (monotone chain), then a separating-axis test between hulls.
+function hull(ps) {
+  const p = [...ps].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo.at(-2), lo.at(-1), q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (up.length > 1 && cr(up.at(-2), up.at(-1), q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function apart(A, B, gap) {
+  for (const H of [A, B]) {
+    for (let i = 0; i < H.length; i++) {
+      const [x1, y1] = H[i], [x2, y2] = H[(i + 1) % H.length];
+      const n = [y2 - y1, x1 - x2], m = Math.hypot(...n) || 1;
+      const pa = A.map((q) => (q[0] * n[0] + q[1] * n[1]) / m), pb = B.map((q) => (q[0] * n[0] + q[1] * n[1]) / m);
+      if (Math.min(...pa) - Math.max(...pb) > gap || Math.min(...pb) - Math.max(...pa) > gap) return true;
+    }
+  }
+  return false;
+}
+
+export const STATES_NARROW = STATES.map((s) => {
+  const P = s.phone, boxes = visibleBoxes(s);
+  const left = Math.min(...boxes.map((b) => b.x - (b.y + b.d)));
+  const front = Math.max(...boxes.map((b) => b.x + b.w + b.y + b.d));
+  const u = left + (P.w + P.l) / 2;                 // the phone's left corner under the scene's left edge
+  const scenery = boxes.map((b) => hull(corners(b)));
+  const at = (f) => ({ ...P, x: (u + f) / 2 - P.w / 2, y: (f - u) / 2 - P.l / 2, z: 0 });
+  // slide the phone up the page until it would come within a hair of the scene
+  let f = front + (P.w + P.l) / 2 + 2;
+  while (f > 0) {
+    const ph = hull(corners(phoneBox(at(f - 0.25))));
+    if (!scenery.every((h) => apart(ph, h, 0.9 * K))) break;
+    f -= 0.25;
+  }
+  return { ...s, phone: at(f) };
+});
+
+const LABEL_EM = 0.68;                               // a mono character plus its letter-spacing
+// The narrow frame for a step: its visible boxes, the phone, and its labels.
+export function narrowViewBox(st, pad = 8) {
+  if (st.zoom > 0.999) return scene(st, pad).viewBox;
+  const pts = [...visibleBoxes(st), phoneBox(st.phone)].flatMap(corners);
+  const { anchors } = scene(st);
+  const scr = st.roller > 0.5 ? 20 : st.stand > 0.5 ? 18 : 13;
+  const frame = (extra) => {
+    const all = pts.concat(extra);
+    const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    return [x0 - pad, y0 - pad, Math.max(...xs) - x0 + 2 * pad, Math.max(...ys) - y0 + 2 * pad];
+  };
+  let vb = frame([]);
+  for (let i = 0; i < 3; i++) {                      // label size depends on the frame; settle it
+    const lab = labelSize(vb[2]), font = 1.7 * lab, c = callouts(anchors, lab, true);
+    const text = (x, y, n, anchor) => {
+      const w = n * LABEL_EM * font, x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      return [[x0, y - 0.8 * font], [x0 + w, y + 0.25 * font]];
+    };
+    const extra = [...text(c.phone.tx, c.phone.ty, 16, 'middle'), ...text(c.screen.tx, c.screen.ty, scr, 'start')];
+    if (st.mini > 0.5) extra.push(...text(c.mini.tx, c.mini.ty, 8, 'middle'));
+    if (st.lap.o > 0.5) extra.push(...text(c.lap.tx, c.lap.ty, 12, 'middle'));
+    vb = frame(extra);
+  }
+  return vb.map((v) => +v.toFixed(2));
+}

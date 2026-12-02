@@ -10,14 +10,14 @@
  * are in src/data/faq.mjs, the facts' in the privacy policy and the CAPS audit.
  *
  * Deliberately absent, because the app does not do them: screen mirroring,
- * brightness, pinch-to-zoom, waking a sleeping Mac, and control from outside
+ * brightness, pinch-to-zoom, signing in after a restart or a user switch, and
+ * control from outside
  * your own network.
  */
 import Base from '../layouts/Base.astro';
 import BlueprintHero from '../components/BlueprintHero.astro';
 import FeatureStills from '../components/FeatureStills.astro';
 import StoreCta from '../components/StoreCta.astro';
-import Glyph from '../components/Glyph.astro';
 import { MAC_MIN_OS, IOS_MIN_OS, priceLabel, softwareApplicationLd } from '../config.mjs';
 import { FAQ, faqPageLd } from '../data/faq.mjs';
 ---
@@ -34,7 +34,7 @@ import { FAQ, faqPageLd } from '../data/faq.mjs';
     <!-- ═══ PRICE ═══ The full App Store gate. -->
     <section class="bpc bp-buy" id="buy" aria-labelledby="buy-h">
       <div class="bpc__cell">
-        <p class="bpc__fig">FIG_02 · PRICE</p>
+        <p class="bpc__fig">PRICE</p>
         <h2 class="bpc__h" id="buy-h">{priceLabel()}, once.<br /><span>The Mac app is free.</span></h2>
         <p class="bpc__p">No subscription and no account. The Mac app updates itself.</p>
       </div>
@@ -44,7 +44,7 @@ import { FAQ, faqPageLd } from '../data/faq.mjs';
     <!-- ═══ THE FACTS ═══ Privacy lines carried over from the audited privacy list. -->
     <section class="bpc bp-facts" aria-labelledby="facts-h">
       <header class="bpc__cell bp-facts__head">
-        <p class="bpc__fig">FIG_03 · THE FACTS</p>
+        <p class="bpc__fig">THE FACTS</p>
         <h2 class="bpc__h" id="facts-h">It never leaves your <span class="nowrap">Wi-Fi</span>.</h2>
         <p class="bpc__p">
           There is no ReMoKey server for your input to pass through. Your
@@ -54,40 +54,110 @@ import { FAQ, faqPageLd } from '../data/faq.mjs';
 
       <ul class="bento" role="list">
         <li class="bento__c bento__c--wide">
-          <svg class="bento__fig" viewBox="0 0 320 90" aria-hidden="true">
-            <rect x="14" y="22" width="34" height="58" rx="7" class="ln" />
-            <rect x="26" y="26" width="10" height="3" rx="1.5" class="ln" />
-            <path d="M48 52 H 132" class="ln ln--blue" stroke-dasharray="4 5" />
-            <path d="M150 62 a 22 22 0 0 1 22 -22 a 22 22 0 0 1 22 22" class="ln" />
-            <path d="M158 62 a 14 14 0 0 1 28 0" class="ln" />
-            <circle cx="172" cy="62" r="3" class="dot" />
-            <path d="M190 52 H 238" class="ln ln--blue" stroke-dasharray="4 5" />
-            <rect x="240" y="26" width="66" height="42" rx="4" class="ln" />
-            <path d="M262 78 h22 M268 68 l-2 10 M278 68 l2 10" class="ln" />
-            <g class="cloud"><path d="M150 18 a10 10 0 0 1 19 -4 a8 8 0 0 1 14 6 a7 7 0 0 1 -1 14 h-30 a8 8 0 0 1 -2 -16z" class="ln" /><path d="M146 6 L 190 40" class="ln ln--red" /></g>
+          <!-- Everything hangs off one centre line, x = 180: the router's Wi-Fi
+               mark and the crossed-out cloud above it. Phone and Mac sit the
+               same distance either side (centres 43 and 317), on y = 72. -->
+          <svg class="bento__fig" viewBox="0 0 360 120" aria-hidden="true">
+            <rect x="26" y="41" width="34" height="62" rx="8" class="ln" />
+            <rect x="38" y="46" width="10" height="3" rx="1.5" class="ln" />
+            <path d="M66 72 H 142" class="ln ln--blue" stroke-dasharray="4 5" />
+            <path d="M150 84 a 30 30 0 0 1 60 0" class="ln" />
+            <path d="M160 84 a 20 20 0 0 1 40 0" class="ln" />
+            <path d="M170 84 a 10 10 0 0 1 20 0" class="ln" />
+            <circle cx="180" cy="84" r="3.2" class="dot" />
+            <rect x="160" y="94" width="40" height="12" rx="4" class="ln" />
+            <path d="M218 72 H 276" class="ln ln--blue" stroke-dasharray="4 5" />
+            <rect x="282" y="46" width="70" height="44" rx="4" class="ln" />
+            <path d="M306 104 h22 M313 90 l-2 14 M321 90 l2 14" class="ln" />
+            <path d="M162 34 h36 a 8 8 0 0 0 0 -16 a 11 11 0 0 0 -21 -4 a 9 9 0 0 0 -15 4 a 8 8 0 0 0 0 16 z" class="ln" />
+            <path d="M158 6 L 202 42" class="ln ln--red" />
           </svg>
           <h3>Phone, your router, Mac. That’s the whole path.</h3>
           <p>The Mac refuses an unlock from any address outside your own network, and there is no ReMoKey server to go through.</p>
         </li>
         <li class="bento__c">
-          <span class="bento__g" aria-hidden="true"><Glyph name="lock" size={20} /></span>
+          <!-- Phone left, Mac right, centre line x = 120 (the gap's middle is x = 105).
+               The phone's Face ID signs; the password never leaves the Mac. -->
+          <svg class="bento__fig bento__fig--sm" viewBox="0 0 240 120" aria-hidden="true">
+            <rect x="16" y="22" width="40" height="76" rx="9" class="ln" />
+            <rect x="29" y="27" width="14" height="3" rx="1.5" class="ln" />
+            <path d="M27 53 v-2 a3 3 0 0 1 3-3 h2 M40 48 h2 a3 3 0 0 1 3 3 v2 M45 63 v2 a3 3 0 0 1-3 3 h-2 M32 68 h-2 a3 3 0 0 1-3-3 v-2" class="ln ln--blue" />
+            <path d="M33 55 v2 M39 55 v2 M33 62 q3 2.5 6 0" class="ln ln--blue" />
+            <path d="M62 60 H 92 M118 60 H 148" class="ln ln--blue" stroke-dasharray="4 5" />
+            <circle cx="105" cy="60" r="11" class="ln ln--blue" />
+            <path d="M100 60 l3.5 3.5 l6.5-7" class="ln ln--blue" />
+            <text x="105" y="88" class="tx">SIGNED</text>
+            <rect x="154" y="24" width="70" height="48" rx="4" class="ln" />
+            <path d="M178 88 h22 M185 72 l-2 16 M193 72 l2 16" class="ln" />
+            <rect x="179" y="42" width="20" height="15" rx="3" class="ln" />
+            <path d="M183 42 v-4 a6 6 0 0 1 12 0 v4" class="ln" />
+            <circle cx="180" cy="64" r="1.6" class="mute" /><circle cx="186" cy="64" r="1.6" class="mute" /><circle cx="192" cy="64" r="1.6" class="mute" /><circle cx="198" cy="64" r="1.6" class="mute" />
+            <text x="189" y="108" class="tx">KEYCHAIN</text>
+          </svg>
           <h3>The password stays on the Mac.</h3>
           <p>In its keychain. An unlock needs a challenge signed by a key in your iPhone’s Secure Enclave, which Face ID has to release.</p>
         </li>
         <li class="bento__c">
-          <span class="bento__g" aria-hidden="true"><Glyph name="check" size={20} /></span>
+          <!-- The same four digits on both screens, an eye between them. -->
+          <svg class="bento__fig bento__fig--sm" viewBox="0 0 240 120" aria-hidden="true">
+            <rect x="16" y="22" width="40" height="76" rx="9" class="ln" />
+            <rect x="29" y="27" width="14" height="3" rx="1.5" class="ln" />
+            <rect x="19.75" y="54" width="7" height="11" rx="1.5" class="ln" /><text x="23.25" y="62.2" class="dg dg--s">4</text><rect x="28.25" y="54" width="7" height="11" rx="1.5" class="ln" /><text x="31.75" y="62.2" class="dg dg--s">8</text><rect x="36.75" y="54" width="7" height="11" rx="1.5" class="ln" /><text x="40.25" y="62.2" class="dg dg--s">1</text><rect x="45.25" y="54" width="7" height="11" rx="1.5" class="ln" /><text x="48.75" y="62.2" class="dg dg--s">7</text>
+            <path d="M62 60 H 84 M126 60 H 148" class="ln ln--blue" stroke-dasharray="4 5" />
+            <path d="M89 60 q16-14 32 0 q-16 14-32 0 z" class="ln ln--blue" />
+            <circle cx="105" cy="60" r="4.2" class="ln ln--blue" />
+            <text x="105" y="88" class="tx">SAME CODE</text>
+            <rect x="154" y="24" width="70" height="48" rx="4" class="ln" />
+            <path d="M178 88 h22 M185 72 l-2 16 M193 72 l2 16" class="ln" />
+            <rect x="164" y="38" width="11" height="15" rx="2" class="ln" /><text x="169.5" y="49" class="dg">4</text><rect x="177" y="38" width="11" height="15" rx="2" class="ln" /><text x="182.5" y="49" class="dg">8</text><rect x="190" y="38" width="11" height="15" rx="2" class="ln" /><text x="195.5" y="49" class="dg">1</text><rect x="203" y="38" width="11" height="15" rx="2" class="ln" /><text x="208.5" y="49" class="dg">7</text>
+            <text x="189" y="108" class="tx">YOUR MAC</text>
+          </svg>
           <h3>Pairing you check by eye.</h3>
           <p>Both devices work out the same four-digit code on their own. The Mac commits to its half before your iPhone reveals its own.</p>
         </li>
         <li class="bento__c">
-          <span class="bento__g" aria-hidden="true"><Glyph name="shield" size={20} /></span>
+          <!-- The Mac in the middle: analytics crossed out on its left, the one
+               request it makes (the update feed) on its right. Centre line x = 120. -->
+          <svg class="bento__fig bento__fig--sm" viewBox="0 0 240 120" aria-hidden="true">
+            <path d="M20 32 v56 h40" class="ln" />
+            <rect x="27" y="64" width="7" height="24" class="ln" /><rect x="38" y="52" width="7" height="36" class="ln" /><rect x="49" y="40" width="7" height="48" class="ln" />
+            <path d="M16 34 L 62 90" class="ln ln--red" />
+            <rect x="88" y="30" width="64" height="44" rx="4" class="ln" />
+            <path d="M109 90 h22 M116 74 l-2 16 M124 74 l2 16" class="ln" />
+            <path d="M157 52 H 182" class="ln ln--blue" stroke-dasharray="4 5" />
+            <path d="M179 48 l4 4 l-4 4" class="ln ln--blue" />
+            <rect x="188" y="30" width="36" height="44" rx="3" class="ln" />
+            <path d="M195 41 h22 M195 49 h22 M195 57 h14" class="ln" />
+            <text x="40" y="108" class="tx">ANALYTICS</text>
+            <text x="206" y="94" class="tx">UPDATES</text>
+            <text x="206" y="104" class="tx">1× A DAY</text>
+          </svg>
           <h3>No analytics. No telemetry.</h3>
           <p>One outbound request: once a day the Mac app reads its public update feed at updates.remokey.app.</p>
         </li>
         <li class="bento__c">
-          <span class="bento__g" aria-hidden="true"><Glyph name="mic" size={20} /></span>
+          <!-- The trackpad's two edge dents: in from the left for volume and zoom,
+               in from the right to dictate. Wake under the pad. Centre line x = 120. -->
+          <svg class="bento__fig bento__fig--sm" viewBox="0 0 240 120" aria-hidden="true">
+            <rect x="100" y="6" width="40" height="94" rx="9" class="ln" />
+            <rect x="113" y="11" width="14" height="3" rx="1.5" class="ln" />
+            <path d="M106 50 V 36 a4 4 0 0 1 4-4 h20 a4 4 0 0 1 4 4 V 50 M134 62 V 76 a4 4 0 0 1-4 4 h-20 a4 4 0 0 1-4-4 V 62" class="ln" />
+            <path d="M106 50 a6 6 0 0 1 0 12 M134 50 a6 6 0 0 0 0 12" class="ln ln--blue" />
+            <path d="M116.6 87.4 a5 5 0 1 0 6.8 0 M120 85 v5" class="ln ln--blue" />
+            <path d="M42 52 h5 l6-5 v18 l-6-5 h-5 z" class="ln" />
+            <path d="M58 51 a7 7 0 0 1 0 10 M62 47 a12 12 0 0 1 0 18" class="ln" />
+            <path d="M72 56 H 99" class="ln ln--blue" stroke-dasharray="4 5" />
+            <path d="M95 52 l4 4 l-4 4" class="ln ln--blue" />
+            <rect x="184" y="43" width="8" height="14" rx="4" class="ln" />
+            <path d="M180 53 a8 8 0 0 0 16 0 M188 61 v6 M184 67 h8" class="ln" />
+            <path d="M168 56 H 141" class="ln ln--blue" stroke-dasharray="4 5" />
+            <path d="M145 52 l-4 4 l4 4" class="ln ln--blue" />
+            <text x="52" y="112" class="tx">VOLUME · ZOOM</text>
+            <text x="120" y="112" class="tx">WAKE</text>
+            <text x="188" y="112" class="tx">DICTATE</text>
+          </svg>
           <h3>Also on the phone.</h3>
-          <p>Hold to dictate, with speech recognition on the iPhone itself. Volume, desktops and Mission Control.</p>
+          <p>Wake a sleeping Mac over your network. Swipe in from the trackpad’s right edge to dictate, with speech recognition on the iPhone itself; from the left edge for volume and zoom.</p>
         </li>
         <li class="bento__c bento__c--wide">
           <h3>One app instead of two.</h3>
@@ -100,8 +170,7 @@ import { FAQ, faqPageLd } from '../data/faq.mjs';
         <li class="bento__c bento__c--limits">
           <h3>What it can’t do.</h3>
           <ul class="lim" role="list">
-            <li>Wake a sleeping Mac. It unlocks a Mac that is locked and awake.</li>
-            <li>Sign in after a restart. macOS needs the password typed at the Mac once.</li>
+            <li>Sign in after a restart, or switch to another user account. macOS needs the password typed at the Mac for those.</li>
             <li>Work away from your network.</li>
             <li>Show the Mac’s screen on your phone. You watch the Mac itself.</li>
           </ul>
@@ -113,7 +182,7 @@ import { FAQ, faqPageLd } from '../data/faq.mjs';
          FAQPage JSON-LD in <head>. -->
     <section class="bpc bp-faq" aria-labelledby="faq-h">
       <div class="bpc__cell">
-        <p class="bpc__fig">FIG_04 · QUESTIONS</p>
+        <p class="bpc__fig">QUESTIONS</p>
         <h2 class="bpc__h" id="faq-h">What people ask first.</h2>
       </div>
       <div class="bpc__cell faq">
@@ -179,13 +248,16 @@ import { FAQ, faqPageLd } from '../data/faq.mjs';
   .bento h3 { margin: auto 0 0; font: 680 clamp(1.15rem, 1rem + .5vw, 1.4rem)/1.2 var(--display); letter-spacing: -0.02em; color: var(--text); }
   .bento p, .bento li { font: 400 .86rem/1.65 var(--mono); color: var(--text-dim); }
   .bento p { margin: 0; }
-  .bento__g { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px;
-    border: 1px solid var(--line-lit); color: var(--signal-ink); }
   .bento__fig { width: 100%; max-width: 26rem; height: auto; margin-bottom: .6rem; }
   .bento__fig .ln { fill: none; stroke: var(--text-mute); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .bento__fig .ln--blue { stroke: var(--signal-ink); }
   .bento__fig .ln--red { stroke: #e5484d; stroke-width: 2; }
   .bento__fig .dot { fill: var(--signal-ink); }
+  .bento__fig--sm { max-width: 19rem; align-self: center; }
+  .bento__fig .mute { fill: var(--text-mute); }
+  .bento__fig .tx { font: 500 7px var(--mono); letter-spacing: .1em; fill: var(--text-mute); text-anchor: middle; }
+  .bento__fig .dg { font: 600 10px var(--mono); fill: var(--text); text-anchor: middle; }
+  .bento__fig .dg--s { font-size: 7px; }
   .cmp, .lim { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .55rem; }
   .cmp li, .lim li { padding-left: 1.3rem; position: relative; margin: 0; }
   .cmp li::before { content: '–'; position: absolute; left: 0; color: var(--text-mute); }
