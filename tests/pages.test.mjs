@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { parse } from 'node-html-parser';
 import { SUPPORT_EMAIL } from '../src/config.mjs';
 
 const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
@@ -111,6 +112,33 @@ test('landing page leads with what the product is', () => {
   );
 });
 
+// --- Face ID unlock (2026-12-01 rework) ------------------------------------
+//
+// The feature the buyer cannot get from a free remote-mouse app, and the one
+// the site used to omit entirely. It has to open the page, and its two real
+// limits (faceid-unlock-design.md §9) have to stay stated beside it.
+
+test('the hero leads with Face ID unlock', () => {
+  const lede = parse(read('index.html')).querySelector('.bp-lede');
+  assert.ok(lede, 'the hero lede is missing');
+  assert.match(
+    lede.textContent, /Face ID/,
+    'the opening paragraph must say the phone unlocks the Mac with Face ID — ' +
+    'it is the reason to buy this over a free remote-mouse app',
+  );
+});
+
+test('the FAQ states what unlock cannot do', () => {
+  const limits = parse(read('index.html')).querySelector('[data-faq="sleep"]');
+  assert.ok(limits, 'the FAQ lost its sleep/restart answer');
+  const text = limits.textContent;
+  // A sleeping Mac has no running host (§9 "Wake"); FileVault pre-boot and the
+  // login window after a restart run nothing of ours (§9). A buyer who meets
+  // either one without warning asks for a refund.
+  assert.match(text, /sleep/i, 'must say it cannot wake a sleeping Mac');
+  assert.match(text, /restart/i, 'must say the first unlock after a restart is by hand');
+});
+
 test('landing page does not claim screen mirroring', () => {
   // ReMoKey sends input, not video. This is the single most likely wrong
   // expectation for someone skimming, and the page explicitly disclaims it.
@@ -126,7 +154,11 @@ test('landing page names no capability the app does not have', () => {
   // Each of these was checked against the app source and is NOT implemented.
   // Brightness has zero occurrences repo-wide; the magnify injector exists but
   // no view ever calls it, so there is no pinch-to-zoom to sell.
-  const main = mainOf('index.html').replace(/<[^>]+>/g, ' ');
+  // Script and style bodies are dropped first: the hero's drawing uses
+  // CSS `brightness()` filters, which is code, not a claim a visitor reads.
+  const main = mainOf('index.html')
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
   for (const claim of [/brightness/i, /pinch/i, /mirror(ing)? your screen/i]) {
     assert.ok(
       !claim.test(main),

@@ -1,0 +1,156 @@
+---
+/**
+ * The remote, feature by feature (2026-12-02 blueprint redesign).
+ *
+ * Picks up where the hero ends: a head-on phone. It stays pinned while the page
+ * scrolls, and each feature's screen slides up into it, in front, while the
+ * background stays still (the Sleeve pattern the owner picked).
+ *
+ * The screens are the owner's own dark-mode captures of the app, retouched so
+ * nothing personal or third-party ships: a 23:41 status bar, "Sam's Mac mini",
+ * Apple's own Mac apps in the running-apps grid, and TextEdit as the app that
+ * didn't quit. Quit → save prompt is two real frames in a loop.
+ * Retouch scripts: tools/night-film/ is the old film; these live in
+ * tools/feature-stills/.
+ *
+ * Every claim is from the app source: the trackpad gestures, keyboard and
+ * dictation (CAPS audit in index.astro), Switch app / Open app
+ * (AppSwitcherView, AppLauncherView), the save prompt (SaveDialogAnswerer),
+ * media keys and volume.
+ */
+const FEATURES = [
+  { k: 'trackpad', n: '01', h: 'A trackpad you hold.',
+    p: 'Tap to click, two fingers to scroll or right-click, tap-and-a-half to drag. A full keyboard with ⌘ ⌃ ⌥ ⇧ when you need to type.' },
+  { k: 'apps', n: '02', h: 'Open and switch apps.',
+    p: 'See what’s running on your Mac and jump to it, or open something new, without walking over.' },
+  { k: 'save', n: '03', h: 'Quit without losing work.',
+    p: 'Quit an app from your phone. If it has unsaved changes, the Mac’s save prompt comes to your iPhone: Save, Don’t Save or Cancel.' },
+  { k: 'media', n: '04', h: 'A remote for what’s playing.',
+    p: 'Play, pause, skip and volume, from wherever you’re sitting.' },
+];
+---
+<section class="fs" data-fs aria-labelledby="fs-h">
+  <div class="fs-in">
+    <header class="fs-head">
+      <p class="fs-fig">FIG_01 · THE REMOTE</p>
+      <h2 class="fs-h" id="fs-h">Everything else, from the same phone.</h2>
+    </header>
+
+    <div class="fs-track" data-fs-track>
+      <div class="fs-stick">
+        <ol class="fs-list" role="list">
+          {FEATURES.map((f, i) => (
+            <li class={i === 0 ? 'is-on' : ''} data-i={i}>
+              <span class="fs-n">{f.n}</span>
+              <h3>{f.h}</h3>
+              <p>{f.p}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div class="fs-phone" aria-hidden="true">
+          <div class="fs-screens">
+            {FEATURES.map((f, i) => (
+              <div class="fs-screen" data-i={i}>
+                {f.k === 'save' ? (
+                  <div class="fs-real fs-seq">
+                    <img src="/features/quit.webp" alt="" width="560" height="1212" loading="lazy" decoding="async" />
+                    <img class="fs-seq__2" src="/features/save.webp" alt="" width="560" height="1212" loading="lazy" decoding="async" />
+                  </div>
+                ) : (
+                  <img class="fs-real" src={`/features/${f.k}.webp`} alt="" width="560" height="1212" loading="lazy" decoding="async" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const fs = document.querySelector('[data-fs]');
+  if (fs) {
+    const track = fs.querySelector('[data-fs-track]');
+    const stick = fs.querySelector('.fs-stick');
+    const screens = [...fs.querySelectorAll('.fs-screen')];
+    const items = [...fs.querySelectorAll('.fs-list li')];
+    const motionOK = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+    let raf = 0, last = -1;
+    const draw = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect();
+      const span = Math.max(1, r.height - stick.getBoundingClientRect().height);
+      const p = Math.min(1, Math.max(0, -r.top / span));
+      const t = p * (screens.length - 1) * 1.08;        // a short hold on the last screen
+      screens.forEach((s, i) => {
+        const off = Math.min(1, Math.max(0, i - t));      // 1 = waiting below, 0 = in place
+        s.style.transform = `translateY(${(off * 108).toFixed(2)}%)`;
+      });
+      const idx = Math.min(screens.length - 1, Math.round(t));
+      if (idx !== last) {
+        last = idx;
+        items.forEach((li, i) => li.classList.toggle('is-on', i === idx));
+        screens.forEach((s, i) => s.classList.toggle('is-on', i === idx));
+      }
+    };
+    if (motionOK) {
+      fs.classList.add('is-live');
+      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+      addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(draw); });
+      draw();
+    }
+  }
+</script>
+
+<style is:global>
+  .fs {
+    --hdr: 61px; --fs-line: rgba(255,255,255,.075); --fs-label: #6b7385;
+    --fs-blue: #3b82f6; --fs-blue-hi: #8ab8ff;
+    background: #0a0b0f; color: #ecebe6; padding: 0 var(--gutter) clamp(2rem, 5vw, 4rem);
+  }
+  .fs-in { max-width: 82rem; margin-inline: auto; border: 1px solid var(--fs-line); border-top: 0;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.3px); background-size: 18px 18px; }
+  .fs-head { padding: clamp(2rem, 4vw, 3.5rem) clamp(1.2rem, 4vw, 3.5rem) 0; }
+  .fs-fig { margin: 0 0 1rem; font: 500 .68rem/1 var(--mono); letter-spacing: .12em; color: var(--fs-label); }
+  .fs-h { margin: 0 0 1rem; font: 720 clamp(2rem, 1.2rem + 2.6vw, 3.4rem)/1.02 var(--display); letter-spacing: -0.04em; max-width: 20ch; }
+
+  .fs-stick { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center; padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.2rem, 4vw, 3.5rem); }
+  .fs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
+  .fs-list li { padding-left: 1.2rem; border-left: 2px solid #232834; transition: opacity .3s ease, border-color .3s ease; }
+  .fs-n { font: 500 .7rem/1 var(--mono); letter-spacing: .1em; color: var(--fs-label); }
+  .fs-list h3 { margin: .45rem 0 .4rem; font: 680 clamp(1.25rem, 1rem + .9vw, 1.7rem)/1.15 var(--display); letter-spacing: -0.025em; }
+  .fs-list p { margin: 0; max-width: 34rem; font: 400 .92rem/1.65 var(--mono); color: #9aa1b0; }
+
+  .fs-phone { justify-self: center; width: min(100%, 300px); }
+  .fs-screens { position: relative; aspect-ratio: 46 / 100; border-radius: 42px; overflow: hidden;
+    border: 9px solid #07080c; outline: 1.5px solid #79829a; outline-offset: 0; background: #0b0e15; }
+  .fs-screen { position: absolute; inset: 0; will-change: transform; }
+  .fs-screen img, .fs-screen svg, .fs-seq { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .fs-seq img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Quit → the save prompt arrives: the two real frames, in a loop while this screen is in view. */
+  .fs-seq__2 { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fs-screen.is-on .fs-seq__2 { animation: fs-seq 4.4s ease-in-out infinite; }
+  }
+  @keyframes fs-seq { 0%, 30% { opacity: 0; } 40%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  .fs-note { margin: .8rem 0 0; text-align: center; font: 500 .66rem/1.4 var(--mono); color: var(--fs-label); }
+
+  /* pinned + scroll-driven (script adds .is-live; without it: a list beside the first screen) */
+  .fs.is-live .fs-track { height: 420vh; }
+  .fs.is-live .fs-stick { position: sticky; top: var(--hdr); min-height: calc(100svh - var(--hdr)); }
+  .fs.is-live .fs-list li:not(.is-on) { opacity: .32; }
+  .fs.is-live .fs-list li.is-on { border-color: var(--fs-blue); }
+  .fs:not(.is-live) .fs-screen:not([data-i="0"]) { display: none; }
+
+  @media (max-width: 52rem) {
+    .fs-stick { grid-template-columns: 1fr; gap: 1rem; }
+    .fs-phone { order: -1; width: min(48vw, 205px); }
+    .fs.is-live .fs-list li:not(.is-on) { display: none; }
+    .fs.is-live .fs-list { min-height: 9.5rem; }
+  }
+
+</style>

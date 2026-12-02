@@ -1,5 +1,34 @@
 # ReMoKey site design system — "daylight"
 
+> **Revision 2026-12-02 — "Blueprint" redesign** (spec:
+> `docs/superpowers/specs/2026-12-01-site-blueprint-design.md`; it replaces the
+> 2026-12-01 night film, whose spec stays as history). These override the
+> sections below where they disagree:
+> - **Dark is the default on every page.** `<html data-theme="dark">` ships in
+>   the HTML; a stored `rk-theme = 'light'` removes it before first paint.
+>   §2's "light is the default" is superseded; the palettes themselves are
+>   unchanged. `tests/theme.test.mjs` pins the new contract.
+> - **The selling point is "Face ID for your Mac"**: a glance at the iPhone
+>   unlocks the Mac, no password typed, at the desk, on the sofa or in a
+>   meeting, including Macs with no camera or Touch ID. No copy says "from bed".
+> - **Blueprint sheet:** hairline cells on a dotted ground, numbered `FIG_0n`
+>   labels in mono, one blue accent. The hero and feature section are dark in
+>   both themes; the sections below use the theme tokens.
+> - **The hero (`BlueprintHero.astro`)** is an isometric line drawing generated
+>   from numbers (`src/lib/iso.mjs`, `src/lib/hero-scene.mjs`). Scrolling blends
+>   four steps: desk with a Mac mini, then sofa with a TV, then a meeting with a
+>   projector, then the phone head-on. Its markup is the desk step, unlocked;
+>   only JS without a reduced-motion preference pins it and plays the unlock.
+> - **The feature section (`FeatureStills.astro`)** pins a phone and slides each
+>   feature's real screen into it. The screens are the owner's dark-mode
+>   captures, retouched so nothing personal or third-party ships
+>   (`tools/feature-stills/`).
+> - `tests/hero.test.mjs` pins the hero and feature contracts. The film, its
+>   renders and `tests/film.test.mjs` are gone; its Blender scripts stay in
+>   `tools/night-film/` for a possible social video.
+> - The FAQ lives in `src/data/faq.mjs` and renders both the `<details>` and
+>   the FAQPage JSON-LD (`tests/schema.test.mjs` keeps them equal).
+
 **Canonical as of:** 2026-08-16, post PR #2. The source of truth for every
 value is `src/styles/global.css`; this document is the source of truth for
 *intent* — what each piece is for, what may touch what, and which test pins
@@ -232,6 +261,20 @@ mirroring" must survive on the landing page; "PIN" is banned (the pairing
 code is a *code*); no claim of brightness, pinch-zoom, mirroring, or
 off-LAN control — the app does not do them.
 
+**Since the 2026-12-01 rework** (spec: `docs/superpowers/specs/2026-12-01-site-rework-design.md`):
+the page sells the evening — Face ID unlock from across the room — before the
+trackpad. The hero lede must name Face ID; the unlock section's limits line
+(can't wake a sleeping Mac, first unlock after a restart is by hand) must
+stay; "in review" is banned until the app is actually submitted; the App
+Store button never says "Free". The price lives once, in `config.mjs`
+(`IPHONE_PRICE`), and both the visible price and the JSON-LD read it.
+
+**Reusing a device drawing.** A second copy of a mockup on the same page is
+`<svg viewBox=…><use href="#id" /></svg>` against an instance given an `id`
+prop — not a second render (the first unlock-section build cost ~14 KB and
+broke the budget). Offset the `<use>` by the viewBox origin: the phone's is
+`-13 -13`, so its `<use>` sits at `x="-13" y="-13"` or it loses its bottom.
+
 ---
 
 ## 8. Guard rails, and which test holds which rule
@@ -246,7 +289,9 @@ off-LAN control — the app does not do them.
 | Page ≤160 KB, font ≤60 KB + OFL, og.png 1200×630 | `structure.test.mjs` |
 | App Store gate + pending-status invariant | `appstore.test.mjs` |
 | DMG freshness vs live appcast | `download.test.mjs` |
-| Landing claims (required + banned phrases) | `pages.test.mjs` |
+| Landing claims (required + banned phrases), Face ID lead + limits | `pages.test.mjs` |
+| Price shown in both gate states, notify mailto, no "in review", no "Free" App Store button | `appstore.test.mjs` |
+| JSON-LD SoftwareApplication: price = config, OS floors, no ratings, downloadUrl gated | `schema.test.mjs` |
 
 The pattern to keep: when review finds a defect, the fix lands **with a test
 that names the failure it prevents**, commented with the story. That is why
@@ -265,5 +310,5 @@ Checklist for a new section/page/component:
    scaling. State that must survive reduced motion goes outside the engine.
 6. Anything markdown-adjacent in Astro: whitespace between a text line and
    a next-line element collapses — keep phrase-critical spacing on one line.
-7. Run `npm test` (100 tests) — and if you bounded something (budget, count,
+7. Run `npm test` (112 tests) — and if you bounded something (budget, count,
    size), say why in the test.

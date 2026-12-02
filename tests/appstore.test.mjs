@@ -10,7 +10,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { APP_STORE_URL, TESTFLIGHT_URL, iphoneAvailable } from '../src/config.mjs';
+import { parse } from 'node-html-parser';
+import {
+  APP_STORE_URL, TESTFLIGHT_URL, SUPPORT_EMAIL, iphoneAvailable, priceLabel,
+} from '../src/config.mjs';
 
 const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
 const PAGES = ['index.html', 'download/index.html'];
@@ -95,6 +98,53 @@ test('no page links the App Store while APP_STORE_URL is null', () => {
       `${page} links apps.apple.com but APP_STORE_URL is null, so that link ` +
       `cannot be real. It was hardcoded somewhere instead of read from config.`,
     );
+  }
+});
+
+// --- Price and the pre-launch path (2026-12-01) ----------------------------
+
+test('every page with a call to action shows the iPhone price, in either gate state', () => {
+  for (const page of PAGES) {
+    const priced = parse(read(page)).querySelectorAll('[data-price]');
+    assert.ok(priced.length > 0, `${page} offers the app without a price`);
+    for (const n of priced) {
+      assert.ok(
+        n.textContent.includes(priceLabel()),
+        `${page} shows a price block without ${priceLabel()} — it must read config`,
+      );
+    }
+  }
+});
+
+test('the App Store button never says Free', () => {
+  // The download page's App Store button shipped with "Free" as its sub-line,
+  // written before a price was set. The iPhone app is paid; only the Mac app is free.
+  for (const page of PAGES) {
+    for (const a of parse(read(page)).querySelectorAll('a[href*="apps.apple.com"]')) {
+      assert.ok(!/\bFree\b/.test(a.textContent), `${page}: App Store button says Free`);
+    }
+  }
+});
+
+test('before launch, the landing CTA offers a working way to hear about launch', () => {
+  if (iphoneAvailable()) return;
+  const notify = parse(read('index.html')).querySelector('[data-notify]');
+  assert.ok(notify, 'the pending notice must offer "email me when it’s live"');
+  const href = notify.getAttribute('href');
+  assert.ok(
+    href.startsWith(`mailto:${SUPPORT_EMAIL}?subject=`),
+    `notify link must be a mailto to ${SUPPORT_EMAIL} with a subject, got ${href}. ` +
+    'Not a hosted form: that would send visitors’ addresses to a third party.',
+  );
+});
+
+test('nothing says "in review" while the app has not been submitted', () => {
+  // As of 2026-12-01 the iPhone app is not yet submitted. Saying "in review"
+  // was untrue, and it sent visitors away expecting nothing soon.
+  if (iphoneAvailable()) return;
+  for (const page of PAGES) {
+    const text = read(page).replace(/<[^>]+>/g, ' ');
+    assert.ok(!/in review/i.test(text), `${page} still says "in review"`);
   }
 });
 

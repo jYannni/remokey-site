@@ -4,7 +4,7 @@ import Footer from '../components/Footer.astro';
 import { PRODUCT_NAME, SITE_URL } from '../config.mjs';
 import '../styles/global.css';
 
-const { title, description, frontmatter, wide = false } = Astro.props;
+const { title, description, frontmatter, wide = false, jsonLd } = Astro.props;
 const pageTitle = title ?? frontmatter?.title ?? PRODUCT_NAME;
 const pageDesc = description ?? frontmatter?.description ?? '';
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL);
@@ -21,7 +21,11 @@ const isDoc = !!frontmatter;
 const THEME_COLOR = { light: '#f4f1e9', dark: '#111214' };
 ---
 <!doctype html>
-<html lang="en">
+<!-- Dark is the default for everyone (2026-12-01 redesign), and it ships IN
+     the HTML rather than being added by script — so a visitor with scripting
+     off gets the same dark site as everyone else. The head script below
+     removes it only for a visitor who chose light. -->
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,7 +37,7 @@ const THEME_COLOR = { light: '#f4f1e9', dark: '#111214' };
          the page does not sit in a mismatched frame on the devices it is
          about. The inline script below corrects it before first paint when the
          stored theme is dark. -->
-    <meta name="theme-color" content={THEME_COLOR.light} />
+    <meta name="theme-color" content={THEME_COLOR.dark} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={PRODUCT_NAME} />
@@ -44,6 +48,11 @@ const THEME_COLOR = { light: '#f4f1e9', dark: '#111214' };
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Structured data, only where a page passes it (the landing page).
+         Inline, so it adds no request; built from config so it cannot
+         disagree with the price the page shows. -->
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -60,21 +69,23 @@ const THEME_COLOR = { light: '#f4f1e9', dark: '#111214' };
          page — precisely the failure this class exists to prevent.
 
          The same script applies the stored theme. It must run inline in
-         <head>: applied any later, a dark-theme visitor gets a flash of light
-         page on every navigation. The DEFAULT is light for everyone — the
+         <head>: applied any later, a light-theme visitor gets a flash of dark
+         page on every navigation. The DEFAULT is dark for everyone — the
          system preference is deliberately not consulted, so the only way to
-         get dark is to have chosen it. -->
+         get light is to have chosen it. -->
     <script is:inline define:vars={{ THEME_COLOR }}>
       document.documentElement.classList.add('js');
       try {
-        if (localStorage.getItem('rk-theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('rk-theme') === 'light') {
+          delete document.documentElement.dataset.theme;
           document.querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', THEME_COLOR.dark);
+            ?.setAttribute('content', THEME_COLOR.light);
+        } else {
+          document.documentElement.dataset.theme = 'dark';
         }
       } catch {
         /* Storage can be denied (private mode, cookie blocking). The site is
-           simply light, which is the default anyway. */
+           simply dark, which is the default anyway. */
       }
     </script>
   </head>
